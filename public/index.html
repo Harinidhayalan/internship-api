@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Internships | Tarang Learning Collective</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <h1>Internships</h1>
+
+    <form id="filters" class="filters" role="search" aria-label="Search internships">
+      <div class="field">
+        <label for="q">Search</label>
+        <input id="q" name="q" type="search" placeholder="Title, skill or city" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="domain">Domain</label>
+        <select id="domain" name="domain">
+          <option value="">All domains</option>
+          <option>Full Stack Development</option>
+          <option>UI/UX</option>
+          <option>Data Analytics</option>
+          <option>Cyber Security</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="mode">Work mode</label>
+        <select id="mode" name="mode">
+          <option value="">Any mode</option>
+          <option>Remote</option>
+          <option>Hybrid</option>
+          <option>On-site</option>
+        </select>
+      </div>
+      <div class="actions">
+        <button type="submit">Search</button>
+        <button type="button" id="clear">Clear</button>
+      </div>
+    </form>
+
+    <p id="status" role="status" aria-live="polite"></p>
+    <ul id="list" class="cards" aria-busy="false"></ul>
+    <p><button id="more" type="button" hidden>Load more</button></p>
+
+    <dialog id="apply" aria-labelledby="apply-title">
+      <form id="apply-form" method="dialog" novalidate>
+        <h2 id="apply-title">Apply</h2>
+        <input type="hidden" name="internship_id">
+        <div class="field">
+          <label for="name">Full name</label>
+          <input id="name" name="name" autocomplete="name" required aria-describedby="name-error">
+          <p id="name-error" class="error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-error">
+          <p id="email-error" class="error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="portfolio_url">Portfolio link (optional)</label>
+          <input id="portfolio_url" name="portfolio_url" type="url" placeholder="https://" aria-describedby="portfolio_url-error">
+          <p id="portfolio_url-error" class="error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="message">Why this internship? (optional, up to 1000 characters)</label>
+          <textarea id="message" name="message" rows="4" maxlength="1000" aria-describedby="message-error"></textarea>
+          <p id="message-error" class="error" hidden></p>
+        </div>
+        <p id="form-status" role="alert"></p>
+        <div class="actions">
+          <button type="submit" id="send">Send application</button>
+          <button type="button" id="cancel">Cancel</button>
+        </div>
+      </form>
+    </dialog>
+  </main>
+  <script src="validate-application.js"></script>
+  <script src="fetch-json.js"></script>
+  <script src="board.js"></script>
+</body>
+</html>

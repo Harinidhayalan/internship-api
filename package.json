@@ -1,15 +1,15 @@
 {
   "name": "internship-api",
-  "version": "1.0.0",
-  "description": "REST API for internship records (Node.js, Express, SQLite)",
-  "main": "server.js",
+  "version": "2.0.0",
+  "description": "Internship board: Express API, SQLite and a secure application form",
+  "main": "src/server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node src/server.js",
+    "test": "node --test \"test/**/*.test.js\""
   },
-  "engines": { "node": ">=18" },
+  "engines": { "node": ">=22.13" },
   "dependencies": {
     "better-sqlite3": "^11.5.0",
-    "cors": "^2.8.5",
-    "express": "^4.21.0"
+    "express": "^5.1.0"
   }
 }
