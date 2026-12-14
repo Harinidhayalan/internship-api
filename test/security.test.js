@@ -2,6 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { createApp } = require('../src/app');
+const { createLogger } = require('../src/logger');
 const { openDb, seed } = require('../src/db');
 const { validateApplication, isSafeUrl } = require('../shared/validate-application');
 const { fetchJson } = require('../public/fetch-json');
@@ -12,7 +13,7 @@ let base;
 async function start(options) {
   const db = openDb(':memory:');
   seed(db, records);
-  server = createApp(db, options).listen(0);
+  server = createApp(db, { logger: createLogger({ write: () => {} }), ...options }).listen(0);
   await new Promise((resolve) => server.once('listening', resolve));
   base = `http://127.0.0.1:${server.address().port}`;
 }
@@ -99,8 +100,8 @@ test('search input cannot change the SQL', async () => {
 });
 
 test('logs never contain the applicant\'s details', async () => {
-  await start();
   const lines = [];
+  await start({ logger: createLogger({ write: (line) => lines.push(line) }) });
   const saved = {};
   for (const m of ['log', 'info', 'warn', 'error']) {
     saved[m] = console[m];

@@ -4,6 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Internships | Tarang Learning Collective</title>
+  <meta name="description" content="Browse internships by domain and work mode, read the details and apply online.">
+  <meta name="theme-color" content="#1d4ed8">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -43,6 +46,15 @@
     <p id="status" role="status" aria-live="polite"></p>
     <ul id="list" class="cards" aria-busy="false"></ul>
     <p><button id="more" type="button" hidden>Load more</button></p>
+
+    <dialog id="details" aria-labelledby="details-title">
+      <h2 id="details-title">Internship details</h2>
+      <dl id="details-list" class="details"></dl>
+      <div class="actions">
+        <button type="button" id="details-apply" class="primary">Apply</button>
+        <button type="button" id="details-close">Close</button>
+      </div>
+    </dialog>
 
     <dialog id="apply" aria-labelledby="apply-title">
       <form id="apply-form" method="dialog" novalidate>

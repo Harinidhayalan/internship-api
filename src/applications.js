@@ -3,6 +3,7 @@ const express = require('express');
 const { validateApplication } = require('../shared/validate-application');
 const { fail, ok } = require('./app-helpers');
 const { rateLimit } = require('./security');
+const { createLogger } = require('./logger');
 
 /**
  * POST /api/internships/:id/applications
@@ -10,7 +11,7 @@ const { rateLimit } = require('./security');
  * 400 VALIDATION_ERROR (details: [{ field, message }]), 404 NOT_FOUND,
  * 409 APPLICATIONS_CLOSED or DUPLICATE_APPLICATION, 429 RATE_LIMITED
  */
-function applicationsRouter(db, { limit = { windowMs: 10 * 60 * 1000, max: 5 } } = {}) {
+function applicationsRouter(db, { limit = { windowMs: 10 * 60 * 1000, max: 5 }, logger = createLogger() } = {}) {
   const router = express.Router();
 
   router.post('/api/internships/:id/applications', rateLimit(limit), (req, res) => {
@@ -56,7 +57,11 @@ function applicationsRouter(db, { limit = { windowMs: 10 * 60 * 1000, max: 5 } }
     }
 
     // 5. Log ids only. Never the name, email, link or message.
-    console.log(`application saved internship=${internship.id} id=${info.lastInsertRowid}`);
+    logger.info('application saved', {
+      internship_id: internship.id,
+      application_id: Number(info.lastInsertRowid),
+      request_id: req.id,
+    });
     return ok(
       res,
       { id: Number(info.lastInsertRowid), internship_id: internship.id, created_at: createdAt },

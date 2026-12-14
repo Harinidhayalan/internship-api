@@ -1,8 +1,11 @@
 'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
 const Database = require('better-sqlite3');
 
 /** Open (and prepare) a SQLite database. Use ':memory:' in tests. */
-function openDb(file = process.env.DB_PATH || './data/app.db') {
+function openDb(file = process.env.DB_FILE || './data/board.db') {
+  if (file !== ':memory:') fs.mkdirSync(path.dirname(path.resolve(file)), { recursive: true });
   const db = new Database(file);
   db.exec('PRAGMA foreign_keys = ON');
   db.exec(`

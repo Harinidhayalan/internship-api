@@ -11,6 +11,10 @@ const els = {
   list: document.getElementById('list'),
   more: document.getElementById('more'),
   dialog: document.getElementById('apply'),
+  details: document.getElementById('details'),
+  detailsTitle: document.getElementById('details-title'),
+  detailsList: document.getElementById('details-list'),
+  detailsApply: document.getElementById('details-apply'),
   title: document.getElementById('apply-title'),
   form: document.getElementById('apply-form'),
   formStatus: document.getElementById('form-status'),
@@ -45,12 +49,22 @@ function renderCard(item) {
   card.appendChild(el('p', `Skills: ${item.skills.join(', ')}`));
   card.appendChild(el('p', `Openings: ${item.openings}`));
 
-  const button = el('button', item.applications_open ? 'Apply' : 'Applications closed');
-  button.type = 'button';
-  button.setAttribute('aria-label', `${item.applications_open ? 'Apply to' : 'Applications closed for'} ${item.title}`);
-  button.disabled = !item.applications_open;
-  button.addEventListener('click', () => openApply(item, button));
-  card.appendChild(button);
+  const actions = el('div', undefined, 'actions');
+
+  const detailsButton = el('button', 'Details');
+  detailsButton.type = 'button';
+  detailsButton.setAttribute('aria-label', `Details for ${item.title}`);
+  detailsButton.addEventListener('click', () => openDetails(item, detailsButton));
+  actions.appendChild(detailsButton);
+
+  const applyButton = el('button', item.applications_open ? 'Apply' : 'Applications closed', 'primary');
+  applyButton.type = 'button';
+  applyButton.setAttribute('aria-label', `${item.applications_open ? 'Apply to' : 'Applications closed for'} ${item.title}`);
+  applyButton.disabled = !item.applications_open;
+  applyButton.addEventListener('click', () => openApply(item, applyButton));
+  actions.appendChild(applyButton);
+
+  card.appendChild(actions);
   return card;
 }
 
@@ -64,6 +78,8 @@ function showError(n) {
 
 async function loadPage(n) {
   const mine = ++requestId;
+  const hadFocusOnMore = document.activeElement === els.more;
+  const before = els.list.querySelectorAll('.card').length;
   els.list.setAttribute('aria-busy', 'true');
   els.status.textContent = 'Loading internships...';
   els.more.hidden = true;
@@ -90,6 +106,11 @@ async function loadPage(n) {
       els.status.textContent = `Showing ${shown} of ${pagination.total}`;
     }
     els.more.hidden = page >= pagination.totalPages;
+    // Keyboard users: the button they pressed may now be hidden, so move focus to the first new card.
+    if (hadFocusOnMore && n > 1) {
+      const firstNew = els.list.querySelectorAll('.card')[before];
+      if (firstNew) firstNew.querySelector('button').focus();
+    }
   } catch (error) {
     if (mine !== requestId) return;
     showError(n);
@@ -162,8 +183,37 @@ els.form.addEventListener('submit', async (event) => {
   }
 });
 
+function openDetails(item, trigger) {
+  lastTrigger = trigger;
+  els.detailsTitle.textContent = item.title;
+  els.detailsList.replaceChildren();
+  const rows = [
+    ['Domain', item.domain],
+    ['Work mode', item.mode],
+    ['Location', item.location],
+    ['Skills', item.skills.join(', ')],
+    ['Openings', String(item.openings)],
+    ['Applications', item.applications_open ? 'Open' : 'Closed'],
+  ];
+  for (const [label, value] of rows) {
+    els.detailsList.appendChild(el('dt', label));
+    els.detailsList.appendChild(el('dd', value));
+  }
+  els.detailsApply.disabled = !item.applications_open;
+  els.detailsApply.onclick = () => { els.details.close(); openApply(item, trigger); };
+  els.details.showModal();
+}
+
+// After a dialog closes, give focus back to the button that opened it (unless another dialog is open).
+function restoreFocus() {
+  if (document.querySelector('dialog[open]')) return;
+  if (lastTrigger) lastTrigger.focus();
+}
+
 document.getElementById('cancel').addEventListener('click', () => els.dialog.close());
-els.dialog.addEventListener('close', () => { if (lastTrigger) lastTrigger.focus(); });
+document.getElementById('details-close').addEventListener('click', () => els.details.close());
+els.dialog.addEventListener('close', restoreFocus);
+els.details.addEventListener('close', restoreFocus);
 els.filters.addEventListener('submit', (event) => { event.preventDefault(); loadPage(1); });
 document.getElementById('clear').addEventListener('click', () => { els.filters.reset(); loadPage(1); });
 els.more.addEventListener('click', () => loadPage(page + 1));

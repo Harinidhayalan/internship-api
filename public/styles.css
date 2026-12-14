@@ -30,3 +30,12 @@ textarea { resize: vertical; }
 [aria-invalid="true"] { border-color: #b42318; }
 #form-status { color: #b42318; margin: 4px 0 10px; }
 button[disabled] { opacity: .6; cursor: progress; }
+
+/* Cards with two actions, and the details dialog */
+.card .actions { margin-top: 10px; }
+.card .actions button { margin-top: 0; }
+button[type="button"].primary { background: var(--accent); color: #fff; }
+button[disabled].primary { background: #64748b; border-color: #64748b; }
+.details { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0 0 14px; }
+.details dt { font-weight: 600; }
+.details dd { margin: 0; color: var(--muted); overflow-wrap: anywhere; }

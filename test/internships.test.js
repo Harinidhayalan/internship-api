@@ -2,6 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { createApp } = require('../src/app');
+const { createLogger } = require('../src/logger');
 const { openDb, seed } = require('../src/db');
 const records = require('../data/internships.json').internships;
 
@@ -10,7 +11,7 @@ let base;
 async function start() {
   const db = openDb(':memory:');
   seed(db, records);
-  server = createApp(db).listen(0);
+  server = createApp(db, { logger: createLogger({ write: () => {} }) }).listen(0);
   await new Promise((resolve) => server.once('listening', resolve));
   base = `http://127.0.0.1:${server.address().port}`;
 }

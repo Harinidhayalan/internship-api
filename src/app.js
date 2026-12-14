@@ -2,6 +2,9 @@
 const express = require('express');
 const path = require('node:path');
 const { securityHeaders } = require('./security');
+const { requestId } = require('./request-id');
+const { createLogger, requestLogger } = require('./logger');
+const { healthRouter } = require('./health');
 const { applicationsRouter } = require('./applications');
 const { ok, fail } = require('./app-helpers');
 
@@ -40,21 +43,19 @@ function validateInternship(body, partial = false) {
 }
 
 function createApp(db, options = {}) {
+  const logger = options.logger || createLogger({ level: process.env.LOG_LEVEL || 'info' });
   const app = express();
   app.disable('x-powered-by');
   // Only set this when deployed behind a proxy (see README). Never set it to true blindly.
   if (options.trustProxy !== undefined) app.set('trust proxy', options.trustProxy);
-  app.use(securityHeaders()); // first, so every answer gets the headers
+  app.use(requestId()); // first: every later log line can use req.id
+  app.use(securityHeaders());
+  app.use('/api', healthRouter(db, { logger })); // /api/health and /api/ready, before the request logger
+  app.use(requestLogger(logger)); // method, path, status, duration and request id. No query strings, no bodies
   app.use(express.json({ limit: '20kb' }));
   app.use(express.static(path.join(__dirname, '..', 'public')));
 
-  // Log method, path and status only. No query strings, no bodies.
-  app.use((req, res, next) => {
-    res.on('finish', () => console.log(`${req.method} ${req.path} -> ${res.statusCode}`));
-    next();
-  });
-
-  app.use(applicationsRouter(db, { limit: options.applyLimit }));
+  app.use(applicationsRouter(db, { limit: options.applyLimit, logger }));
 
   // List with search (q), filters (domain, mode) and pagination (page, pageSize).
   app.get('/api/internships', (req, res) => {
@@ -156,7 +157,7 @@ function createApp(db, options = {}) {
   app.use((err, req, res, next) => {
     if (err.type === 'entity.parse.failed') return fail(res, 400, 'INVALID_JSON', 'Invalid JSON body');
     if (err.type === 'entity.too.large') return fail(res, 413, 'PAYLOAD_TOO_LARGE', 'Request body is too large');
-    console.error('Unhandled error:', err.message); // message only: no stack, no request data
+    logger.error('unhandled error', { reason: err.message, request_id: req.id }); // message only: no stack, no request data
     return fail(res, 500, 'INTERNAL_ERROR', 'Something went wrong');
   });
 
