@@ -7,6 +7,7 @@
     "start": "node src/server.js",
     "seed": "node src/seed.js",
     "smoke": "node scripts/smoke-check.mjs",
+    "audit": "node scripts/audit.mjs",
     "test": "node --test \"test/**/*.test.js\""
   },
   "engines": { "node": ">=22.13" },
