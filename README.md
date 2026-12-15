@@ -3,8 +3,7 @@
 A small full-stack internship portal for students: search and filter internships, read the details, and apply online.
 Built with Express, SQLite and plain HTML, CSS and JavaScript.
 
-**Live:** https://internship-api-1q7h.onrender.com/   **Walkthrough:** (add your video link here)   **Tests:** 20 passing
-
+**Live:** https://internship-api-1q7h.onrender.com/   **Tests:** 20 passing
 ## Features
 
 - Search by title, skill or city; filter by domain and work mode; "Load more" paging.
