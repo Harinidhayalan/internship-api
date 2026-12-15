@@ -8,14 +8,14 @@
 
 ## Product
 
-- [ ] Full journey works on a phone (tick this line after you try the apply form on your own phone).
+- [x] Full journey works on a phone (details, apply, success message, tried on a real phone on the live site).
 - [x] Every state has a next step: loading, empty (Show all internships), error (Retry), success (message).
 - [x] Text is plain and consistent ("internship" everywhere).
 
 ## Operations
 
 - [x] /api/health and /api/ready answer 200 on the live URL.
-- [ ] Health check path set on the host (tick this line after you set /api/ready in Render > Settings).
+- [x] Health check path set on the host (/api/ready in Render > Settings).
 - [x] Smoke test passes after deploy.
 - [x] Rollback is known: on Render, open the service, Events, and roll back to the previous deploy.
 
@@ -28,4 +28,4 @@
 ## Docs
 
 - [x] README: what, live URL, setup, env vars, seed, test, deploy, decisions, limits.
-- [ ] Two-minute walkthrough recorded and linked (tick this line after you add the link to README.md).
+- [ ] Two-minute walkthrough video: not included in this submission yet (see walkthrough_script.md for the plan).
